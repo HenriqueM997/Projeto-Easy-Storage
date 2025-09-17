@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Relatórios</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-r from-indigo-100 via-white to-green-100 min-h-screen flex flex-col items-center justify-center p-6">
+
+  <div class="bg-white shadow-lg rounded-2xl p-6 w-full max-w-4xl">
+
+    <!-- Voltar -->
+    <div class="flex justify-end mb-4">
+      <button onclick="window.history.back()" 
+              class="bg-gray-300 text-black px-4 py-2 rounded hover:bg-gray-400">
+        Voltar
+      </button>
+    </div>
+
+    <!-- Itens Cadastrados -->
+    <h2 class="text-2xl font-bold text-indigo-600 mb-2">Itens Cadastrados Neste Mês</h2>
+    <div class="flex gap-2 mb-2">
+      <button onclick="atualizarRelatorioMes()" 
+              class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+        Atualizar
+      </button>
+      <button onclick="editarTodosMes()"
+              class="bg-yellow-400 text-black px-4 py-2 rounded hover:bg-yellow-500">
+        Editar
+      </button>
+    </div>
+
+    <table id="tabelaRelatorioMes" class="w-full text-left mb-8">
+      <thead>
+        <tr class="bg-indigo-200">
+          <th class="py-2 px-4">Código</th>
+          <th class="py-2 px-4">Nome</th>
+          <th class="py-2 px-4">Descrição</th>
+          <th class="py-2 px-4">Data</th>
+          <th class="py-2 px-4">Ações</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <!-- Itens Saída -->
+    <h2 class="text-2xl font-bold text-green-600 mb-2">Itens que Saíram do Estoque</h2>
+    <div class="flex gap-2 mb-2">
+      <button onclick="atualizarRelatorioSaida()" 
+              class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
+        Atualizar
+      </button>
+      <button onclick="editarTodosSaida()"
+              class="bg-yellow-400 text-black px-4 py-2 rounded hover:bg-yellow-500">
+        Editar
+      </button>
+    </div>
+
+    <table id="tabelaRelatorioSaida" class="w-full text-left">
+      <thead>
+        <tr class="bg-green-200">
+          <th class="py-2 px-4">Código</th>
+          <th class="py-2 px-4">Nome</th>
+          <th class="py-2 px-4">Descrição</th>
+          <th class="py-2 px-4">Data</th>
+          <th class="py-2 px-4">Ações</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+  </div>
+
+  <script>
+    function atualizarRelatorioMes() {
+      let itens = JSON.parse(localStorage.getItem("itens")) || [];
+      const tbody = document.querySelector("#tabelaRelatorioMes tbody");
+      tbody.innerHTML = "";
+
+      const mesAtual = new Date().getMonth();
+      const anoAtual = new Date().getFullYear();
+
+      itens
+        .filter(item => {
+          const dataItem = new Date(item.data);
+          return dataItem.getMonth() === mesAtual && dataItem.getFullYear() === anoAtual;
+        })
+        .forEach((item, index) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="py-2 px-4 border-b">${item.codigo}</td>
+            <td class="py-2 px-4 border-b">${item.nome}</td>
+            <td class="py-2 px-4 border-b">${item.descricao}</td>
+            <td class="py-2 px-4 border-b">${new Date(item.data).toLocaleDateString()}</td>
+            <td class="py-2 px-4 border-b">
+              <button 
+                class="bg-yellow-400 text-black px-3 py-1 rounded hover:bg-yellow-500"
+                onclick="editarItemRelatorio(${index})">
+                Editar
+              </button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+    }
+
+    function atualizarRelatorioSaida() {
+      let removidos = JSON.parse(localStorage.getItem("removidos")) || [];
+      const tbody = document.querySelector("#tabelaRelatorioSaida tbody");
+      tbody.innerHTML = "";
+
+      removidos.forEach(item => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="py-2 px-4 border-b">${item.codigo}</td>
+          <td class="py-2 px-4 border-b">${item.nome}</td>
+          <td class="py-2 px-4 border-b">${item.descricao}</td>
+          <td class="py-2 px-4 border-b">${new Date(item.dataSaida).toLocaleDateString()}</td>
+          <td class="py-2 px-4 border-b">
+            <button 
+              class="bg-yellow-400 text-black px-3 py-1 rounded hover:bg-yellow-500"
+              onclick="editarItemSaida('${item.codigo}')">
+              Editar
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function editarItemRelatorio(index) {
+      alert("Editar item do relatório de entrada (índice " + index + ")");
+    }
+
+    function editarItemSaida(codigo) {
+      alert("Editar item de saída com código " + codigo);
+    }
+
+    // Botões gerais "Editar" acima das tabelas
+    function editarTodosMes() {
+      alert("Editar todos os itens cadastrados neste mês");
+    }
+
+    function editarTodosSaida() {
+      alert("Editar todos os itens que saíram do estoque");
+    }
+  </script>
+</body>
+</html>
